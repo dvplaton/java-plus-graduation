@@ -2,6 +2,7 @@ package ru.practicum.ewm.client;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.stereotype.Component;
 import ru.practicum.ewm.exception.NotFoundException;
 import ru.practicum.ewm.exception.ServiceUnavailableException;
 import ru.practicum.ewm.user.dto.UserShortDto;
@@ -13,6 +14,7 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 
 @Slf4j
+@Component
 @RequiredArgsConstructor
 public class UserGateway {
 

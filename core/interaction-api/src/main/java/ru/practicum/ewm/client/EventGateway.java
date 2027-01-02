@@ -2,10 +2,12 @@ package ru.practicum.ewm.client;
 
 import feign.FeignException;
 import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Component;
 import ru.practicum.ewm.event.dto.EventInternalDto;
 import ru.practicum.ewm.exception.NotFoundException;
 import ru.practicum.ewm.exception.ServiceUnavailableException;
 
+@Component
 @RequiredArgsConstructor
 public class EventGateway {
 

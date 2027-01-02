@@ -85,9 +85,9 @@ public class ErrorHandler {
         return makeError(HttpStatus.METHOD_NOT_ALLOWED, "Method not allowed.", e.getMessage());
     }
 
-    @ExceptionHandler(Throwable.class)
+    @ExceptionHandler(Exception.class)
     @ResponseStatus(HttpStatus.INTERNAL_SERVER_ERROR)
-    public ApiError handleUnexpected(Throwable e) {
+    public ApiError handleUnexpected(Exception e) {
         log.error("Непредвиденная ошибка", e);
         return makeError(HttpStatus.INTERNAL_SERVER_ERROR, "Internal server error.", e.getMessage());
     }

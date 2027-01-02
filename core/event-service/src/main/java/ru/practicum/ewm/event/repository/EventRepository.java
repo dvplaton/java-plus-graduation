@@ -18,7 +18,8 @@ import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 
-public interface EventRepository extends JpaRepository<Event, Long>, JpaSpecificationExecutor<Event> {
+public interface EventRepository extends JpaRepository<Event, Long>, JpaSpecificationExecutor<Event>,
+        EventLimitRepository {
 
     @EntityGraph(attributePaths = "category")
     List<Event> findAllByIdInOrderByIdAsc(Set<Long> ids);
@@ -59,12 +60,6 @@ public interface EventRepository extends JpaRepository<Event, Long>, JpaSpecific
             }
             return builder.and(filters.toArray(Predicate[]::new));
         };
-    }
-
-    interface EventLimit {
-        Long getId();
-
-        Integer getParticipantLimit();
     }
 
     @EntityGraph(attributePaths = "category")

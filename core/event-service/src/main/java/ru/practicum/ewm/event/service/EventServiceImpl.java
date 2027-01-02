@@ -14,6 +14,7 @@ import ru.practicum.ewm.event.mapper.EventDtoAssembler;
 import ru.practicum.ewm.event.mapper.EventMapper;
 import ru.practicum.ewm.event.model.Event;
 import ru.practicum.ewm.event.model.EventState;
+import ru.practicum.ewm.event.repository.EventLimit;
 import ru.practicum.ewm.event.repository.EventRepository;
 import ru.practicum.ewm.exception.BadRequestException;
 import ru.practicum.ewm.exception.ConflictException;
@@ -57,6 +58,7 @@ public class EventServiceImpl implements EventService {
     @Override
     @Transactional(readOnly = true)
     public List<EventShortDto> getUserEvents(Long userId, Pageable pageable) {
+        userGateway.checkIfAvailable(userId);
         Page<Event> page = eventRepository.findAllByInitiatorId(userId, pageable);
         Map<String, Long> views = statsFacade.getViews(
                 page.getContent().stream().map(e -> "/events/" + e.getId()).toList()
@@ -106,24 +108,22 @@ public class EventServiceImpl implements EventService {
         }
 
         // занятые места и просмотры - в других сервисах, поэтому страница собирается здесь
-        List<EventRepository.EventLimit> matching = eventRepository.findBy(filters, query -> query
-                .as(EventRepository.EventLimit.class)
-                .project("id", "participantLimit")
-                .sortBy(Sort.by("eventDate", "id"))
-                .all());
+        List<EventLimit> matching = eventRepository.findLimits(filters);
         if (available) {
             Map<Long, Long> confirmed = requestGateway.countConfirmed(
-                    matching.stream().map(EventRepository.EventLimit::getId).toList());
+                    matching.stream().map(EventLimit::id).toList());
             matching = matching.stream()
-                    .filter(e -> e.getParticipantLimit() == 0
-                            || confirmed.getOrDefault(e.getId(), 0L) < e.getParticipantLimit())
+                    .filter(e -> e.participantLimit() == 0
+                            || confirmed.getOrDefault(e.id(), 0L) < e.participantLimit())
                     .toList();
         }
-        List<Long> ids = matching.stream().map(EventRepository.EventLimit::getId).toList();
+        List<Long> ids = matching.stream().map(EventLimit::id).toList();
+        Map<String, Long> views = new HashMap<>();
         if (byViews) {
-            Map<String, Long> views = getPublicViews(ids);
+            views = getPublicViews(ids);
+            Map<String, Long> sortViews = views;
             ids = ids.stream()
-                    .sorted(Comparator.<Long>comparingLong(id -> views.getOrDefault("/events/" + id, 0L))
+                    .sorted(Comparator.<Long>comparingLong(id -> sortViews.getOrDefault("/events/" + id, 0L))
                             .reversed().thenComparingLong(Long::longValue))
                     .toList();
         }
@@ -134,7 +134,7 @@ public class EventServiceImpl implements EventService {
         Map<Long, Event> events = eventRepository.findAllByIdInOrderByIdAsc(new HashSet<>(ids)).stream()
                 .collect(Collectors.toMap(Event::getId, Function.identity()));
         List<Event> ordered = ids.stream().map(events::get).filter(Objects::nonNull).toList();
-        return assembler.toShortDtos(ordered, getPublicViews(ids));
+        return assembler.toShortDtos(ordered, byViews ? views : getPublicViews(ids));
     }
 
     @Override
