@@ -1,26 +1,14 @@
 services:
-  ewm-db:
+  postgres:
     image: postgres:16.1
     ports:
       - "5432:5432"
     environment:
-      POSTGRES_DB: ewm
-      POSTGRES_USER: ewm
-      POSTGRES_PASSWORD: ewm
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: password
     volumes:
-      - ewm-data:/var/lib/postgresql/data
-
-  stats-db:
-    image: postgres:16.1
-    ports:
-      - "6432:5432"
-    environment:
-      POSTGRES_DB: stats
-      POSTGRES_USER: stats
-      POSTGRES_PASSWORD: stats
-    volumes:
-      - stats-data:/var/lib/postgresql/data
+      - ./init-db.sql:/docker-entrypoint-initdb.d/init-db.sql
+      - postgres-data:/var/lib/postgresql/data
 
 volumes:
-  ewm-data:
-  stats-data:
+  postgres-data:

@@ -1,8 +1,8 @@
 spring:
   datasource:
-    url: jdbc:postgresql://localhost:6432/stats
-    username: stats
-    password: stats
+    url: jdbc:postgresql://localhost:5432/ewm_stats_db
+    username: postgres
+    password: password
   jpa:
     hibernate:
       ddl-auto: validate
